@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { syncLiveMatchData } from '@/services/ball-data-service';
 import { prisma } from '@/lib/prisma';
 import { authOptions } from '@/lib/auth-options';
+import { isAdminRole } from '@/lib/auth-utils';
 
 /**
  * Endpoint to sync live match data from SportMonks to our database
@@ -19,8 +20,11 @@ export async function GET(request: Request, props: { params: Promise<{ id: strin
 
     // Allow testing the sync with specific SportMonk ID
     const { searchParams } = new URL(request.url);
-    const testSportMonkId = searchParams.get('sportmonk_id');
-    const forceSync = searchParams.get('force') === 'true';
+    const isAdmin = isAdminRole(session.user.role);
+    const testSportMonkId = isAdmin
+      ? searchParams.get('sportmonk_id')
+      : null;
+    const forceSync = isAdmin && searchParams.get('force') === 'true';
 
     // Get match from our database first to get SportMonk ID
     const match = await prisma.match.findUnique({

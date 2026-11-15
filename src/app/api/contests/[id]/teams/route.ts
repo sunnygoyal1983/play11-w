@@ -10,23 +10,8 @@ import { prisma } from '@/lib/prisma';
 export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   try {
-    // Log headers for debugging
-    const headers = Object.fromEntries(request.headers.entries());
-    console.log('Request headers:', headers);
-
     // Verify user is authenticated
     const session = await getServerSession(authOptions);
-    console.log(
-      'Session data:',
-      session
-        ? {
-            userId: session.user?.id,
-            email: session.user?.email,
-            isAuth: !!session.user,
-          }
-        : 'No session'
-    );
-
     if (!session?.user?.id) {
       console.log('Unauthorized request - no valid session');
       return NextResponse.json(

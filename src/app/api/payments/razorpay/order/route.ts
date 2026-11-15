@@ -31,7 +31,12 @@ export async function POST(request: NextRequest) {
     const { amount } = await request.json();
 
     // Validate amount
-    if (!amount || amount < 100 || amount > 100000) {
+    const parsedAmount = Number(amount);
+    if (
+      !Number.isInteger(parsedAmount) ||
+      parsedAmount < 100 ||
+      parsedAmount > 100000
+    ) {
       return NextResponse.json(
         { error: 'Amount must be between ₹100 and ₹100,000' },
         { status: 400 }
@@ -50,7 +55,7 @@ export async function POST(request: NextRequest) {
 
     // Create Razorpay order
     const options = {
-      amount: amount * 100, // Amount in paisa (smallest currency unit)
+      amount: parsedAmount * 100, // Amount in paisa (smallest currency unit)
       currency: 'INR',
       receipt: `rcpt_${user.id.substring(0, 8)}_${Date.now()
         .toString()
@@ -67,7 +72,7 @@ export async function POST(request: NextRequest) {
     const transaction = await prisma.transaction.create({
       data: {
         userId: user.id,
-        amount: amount,
+        amount: parsedAmount,
         type: 'deposit',
         status: 'pending',
         reference: `Razorpay Order: ${order.id}`,
@@ -80,7 +85,7 @@ export async function POST(request: NextRequest) {
       order,
       transaction,
       key: process.env.RAZORPAY_KEY_ID,
-      amount: amount * 100,
+      amount: parsedAmount * 100,
       currency: 'INR',
       name: 'Play11 Fantasy',
       description: 'Add money to wallet',
@@ -94,7 +99,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Error creating Razorpay order:', error);
     return NextResponse.json(
-      { error: 'Failed to create payment order', details: error },
+      { error: 'Failed to create payment order' },
       { status: 500 }
     );
   }

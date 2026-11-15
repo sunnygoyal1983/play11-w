@@ -20,9 +20,7 @@
  *    - Stop the server (Ctrl+C in terminal)
  *    - Start it again: npm run dev
  *
- * 3. Sign in with admin credentials:
- *    - Email: admin@play11.com
- *    - Password: admin123
+ * 3. Sign in with your admin account.
  *
  * 4. Verify admin access:
  *    - Navigate to http://localhost:3000/admin/settings

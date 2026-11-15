@@ -20,9 +20,11 @@ export const authOptions: AuthOptions = {
           return null;
         }
 
+        const email = credentials.email.trim().toLowerCase();
+
         const user = await prisma.user.findUnique({
           where: {
-            email: credentials.email,
+            email,
           },
         });
 
@@ -71,7 +73,21 @@ export const authOptions: AuthOptions = {
       if (user) {
         token.id = user.id;
         token.role = user.role;
+        return token;
       }
+
+      if (typeof token.id === 'string') {
+        try {
+          const dbUser = await prisma.user.findUnique({
+            where: { id: token.id },
+            select: { role: true },
+          });
+          token.role = dbUser?.role ?? null;
+        } catch (error) {
+          console.error('Failed to refresh session role', error);
+        }
+      }
+
       return token;
     },
     async session({ session, token }) {

@@ -46,21 +46,23 @@ export const authOptions: NextAuthOptions = {
           throw new Error('Email and password required');
         }
 
+        const email = credentials.email.trim().toLowerCase();
+
         const user = await prisma.user.findUnique({
           where: {
-            email: credentials.email,
+            email,
           },
         });
 
         if (!user || !user.password) {
-          throw new Error('No user found with this email');
+          throw new Error('Invalid email or password');
         }
 
         // Use bcrypt for secure password comparison
         const isPasswordValid = await bcrypt.compare(credentials.password, user.password);
 
         if (!isPasswordValid) {
-          throw new Error('Invalid password');
+          throw new Error('Invalid email or password');
         }
 
         return {
@@ -85,7 +87,21 @@ export const authOptions: NextAuthOptions = {
       if (user) {
         token.id = user.id;
         token.role = user.role;
+        return token;
       }
+
+      if (token.id) {
+        try {
+          const dbUser = await prisma.user.findUnique({
+            where: { id: token.id },
+            select: { role: true },
+          });
+          token.role = dbUser?.role ?? null;
+        } catch (error) {
+          console.error('Failed to refresh session role', error);
+        }
+      }
+
       return token;
     },
     async session({ session, token }) {

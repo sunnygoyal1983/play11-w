@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from 'next-auth';
 import { prisma } from '@/lib/prisma';
+import { authOptions } from '@/lib/auth';
+import { isAdminRole } from '@/lib/auth-utils';
 import { FantasyTeamPlayer, PlayerStatistic } from '@prisma/client';
 
 interface ContestEntry {
@@ -30,6 +33,7 @@ interface PlayerStat {
 export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   try {
+    const session = await getServerSession(authOptions);
     const contestId = params.id;
     console.log(
       `[Contest Entries API] Fetching entries for contest: ${contestId}`
@@ -79,7 +83,10 @@ export async function GET(request: NextRequest, props: { params: Promise<{ id: s
     // Fetch player statistics to calculate points
     const contest = await prisma.contest.findUnique({
       where: { id: contestId },
-      select: { matchId: true },
+      select: {
+        matchId: true,
+        match: { select: { status: true, startTime: true } },
+      },
     });
 
     if (!contest) {
@@ -207,17 +214,29 @@ export async function GET(request: NextRequest, props: { params: Promise<{ id: s
       }
     );
 
-    // Log winAmount values for debugging
-    sortedEntries.forEach((entry) => {
-      console.log(
-        `[Contest Entries API] Entry ID: ${entry.id}, Rank: ${entry.rank}, winAmount: ${entry.winAmount}, Team: ${entry.fantasyTeam.name}, User: ${entry.user.name}`
-      );
+    const lineupPublic =
+      !!contest.match &&
+      (contest.match.status === 'live' ||
+        contest.match.status === 'completed' ||
+        new Date(contest.match.startTime) <= new Date());
+    const viewerId = session?.user?.id;
+    const viewerIsAdmin = isAdminRole(session?.user?.role);
+
+    const visibleEntries = sortedEntries.map((entry) => {
+      const canSeeLineup =
+        lineupPublic || viewerIsAdmin || entry.userId === viewerId;
+      if (canSeeLineup) return entry;
+      return {
+        ...entry,
+        fantasyTeam: {
+          ...entry.fantasyTeam,
+          captainId: '',
+          viceCaptainId: '',
+        },
+      };
     });
 
-    console.log(
-      `[Contest Entries API] Successfully prepared response for contest ${contestId}`
-    );
-    return NextResponse.json(sortedEntries);
+    return NextResponse.json(visibleEntries);
   } catch (error) {
     console.error(
       '[Contest Entries API] Error fetching contest entries:',

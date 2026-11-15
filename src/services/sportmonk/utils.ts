@@ -24,13 +24,6 @@ export function buildApiUrl(
     throw new Error('Cricket API token is not configured');
   }
 
-  console.log(
-    'Using API key length:',
-    process.env.SPORTMONK_API_KEY.length,
-    'Last 4 chars:',
-    process.env.SPORTMONK_API_KEY.slice(-4)
-  );
-
   const url = new URL(`https://cricket.sportmonks.com/api/v2.0${endpoint}`);
 
   // Add API token

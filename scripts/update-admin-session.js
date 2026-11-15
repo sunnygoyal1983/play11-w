@@ -10,10 +10,7 @@
  * 1. Log out from your current session
  *    - Visit /auth/signout or click the logout button
  *
- * 2. Log back in with your admin credentials
- *    - Email: admin@play11.com
- *    - Password: admin123
- *    - Or use your custom admin credentials
+ * 2. Log back in with your admin account.
  *
  * 3. Your new session will include the role information, which
  *    will grant you access to admin pages without requiring a database

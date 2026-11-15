@@ -18,7 +18,7 @@ export function buildApiUrl(
   });
 
   const url = `${baseUrl}${endpoint}?${queryParams.toString()}`;
-  console.log(`Building API URL: ${url}`);
+  console.log(`Building API URL for endpoint: ${endpoint}`);
   return url;
 }
 

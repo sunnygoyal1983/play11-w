@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
+import { requireAdmin } from '@/lib/api-auth';
 import { buildApiUrl, rateLimitedFetch } from '@/services/sportmonk/utils';
 
 export async function GET() {
+  const auth = await requireAdmin();
+  if (auth.error) return auth.error;
+
   try {
     // Check if API key is configured
     if (!process.env.SPORTMONK_API_KEY) {

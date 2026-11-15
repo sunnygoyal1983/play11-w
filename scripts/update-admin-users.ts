@@ -10,28 +10,23 @@ async function main() {
   const prisma = new PrismaClient();
 
   try {
-    // List of admin emails
-    const adminEmails = ['admin@play11.com', 'admin@example.com'];
+    const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+    if (!adminEmail) {
+      throw new Error(
+        'Set ADMIN_EMAIL to the existing account that should be promoted'
+      );
+    }
 
-    // Update users with admin emails to have ADMIN role
     const result = await prisma.user.updateMany({
-      where: {
-        email: {
-          in: adminEmails,
-        },
-      },
-      data: {
-        role: UserRole.ADMIN,
-      },
+      where: { email: adminEmail },
+      data: { role: UserRole.ADMIN },
     });
 
     console.log(`Updated ${result.count} users to ADMIN role.`);
 
     // Display the current admin users
     const adminUsers = await prisma.user.findMany({
-      where: {
-        OR: [{ role: UserRole.ADMIN }, { email: { in: adminEmails } }],
-      },
+      where: { role: UserRole.ADMIN },
       select: {
         id: true,
         name: true,

@@ -1,25 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireCronApiKey } from '@/lib/api-auth';
 import { monitorPrizeDistribution } from '@/services/prize-monitor-service';
 
 // This API route is designed to be called by a scheduled job (e.g., cron)
 // It checks for contest entries that should have received prizes but didn't
 export async function GET(req: NextRequest) {
   try {
-    // Check for API key authentication (you should implement this for security)
+    const authError = requireCronApiKey(req);
+    if (authError) return authError;
+
     const url = new URL(req.url);
-    const apiKey = url.searchParams.get('api_key');
     const daysParam = url.searchParams.get('days');
-
-    // Basic auth check - in production, use a secure API key
-    if (apiKey !== process.env.CRON_API_KEY) {
-      return NextResponse.json(
-        { error: 'Unauthorized access' },
-        { status: 401 }
-      );
-    }
-
-    // Parse days parameter (default to 7 days if not provided)
-    const days = daysParam ? parseInt(daysParam) : 7;
+    const parsedDays = daysParam ? Number.parseInt(daysParam, 10) : 7;
+    const days = Number.isInteger(parsedDays)
+      ? Math.min(Math.max(parsedDays, 1), 30)
+      : 7;
 
     console.log(
       `Running prize distribution monitoring for the last ${days} days`

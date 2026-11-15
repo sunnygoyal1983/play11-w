@@ -2,6 +2,7 @@
 const { spawnSync } = require('child_process');
 const path = require('path');
 const fs = require('fs');
+const crypto = require('crypto');
 
 console.log('🚀 Starting Prisma migrations...');
 
@@ -15,8 +16,12 @@ if (!fs.existsSync(path.join(process.cwd(), '.env'))) {
 DATABASE_URL="postgresql://postgres:postgres@localhost:5432/play11?schema=public"
 
 # Authentication
-NEXTAUTH_SECRET="your-secret-here"
+NEXTAUTH_SECRET="${crypto.randomBytes(32).toString('base64url')}"
 NEXTAUTH_URL="http://localhost:3000"
+
+# Required before creating an admin account
+# ADMIN_EMAIL="you@example.com"
+# ADMIN_PASSWORD="use-a-long-unique-password"
   `.trim();
 
   fs.writeFileSync(path.join(process.cwd(), '.env'), envContent);
@@ -63,9 +68,5 @@ console.log('==================================================');
 console.log('🎉 Setup complete! You can now run the application.');
 console.log('==================================================');
 console.log('');
-console.log('📝 Default admin credentials:');
-console.log('   Email: admin@play11.com');
-console.log('   Password: admin123');
-console.log('');
-console.log('⚠️ Remember to change these credentials in production!');
+console.log('Set ADMIN_EMAIL and ADMIN_PASSWORD before creating an admin account.');
 console.log('');

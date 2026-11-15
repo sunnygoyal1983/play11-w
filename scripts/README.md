@@ -15,8 +15,8 @@ npx ts-node scripts/update-admin-users.ts
 
 This script will:
 
-1. Find users with admin emails (admin@play11.com, admin@example.com)
-2. Set their role to ADMIN
+1. Read `ADMIN_EMAIL` from the environment
+2. Set that existing account's role to ADMIN
 3. Display a list of all admin users in the system
 
 ### Create Default Admin User
@@ -30,17 +30,12 @@ npx ts-node scripts/create-admin-user.ts
 
 This script will:
 
-1. Check if an admin user (admin@play11.com) exists
-2. If not, create a new admin user with default credentials
-3. If the user exists but doesn't have admin role, update them to ADMIN role
+1. Read `ADMIN_EMAIL` and `ADMIN_PASSWORD` from the environment
+2. Create that account when it does not exist
+3. If the account exists without the admin role, set the role to ADMIN
 4. Display a list of all admin users in the system
 
-**Note:** The default admin credentials are:
-
-- Email: admin@play11.com
-- Password: admin123
-
-For production environments, you should modify this script to use more secure credentials.
+**Note:** Create the admin account with `ADMIN_EMAIL` and `ADMIN_PASSWORD` set in the environment. The script does not ship a default password.
 
 ## Troubleshooting Admin Access
 

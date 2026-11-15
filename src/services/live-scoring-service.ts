@@ -451,9 +451,10 @@ async function checkMatchActivityStatus(
  * Fetch live match details from SportMonk API
  */
 export async function fetchLiveMatchDetails(matchId: string) {
-  const apiKey =
-    process.env.SPORTMONK_API_KEY ||
-    'OJwhjCV6g9xODzgOCaCgc1KrDhtv7cOlh6K5LW6OiL6JDdEtX7M7W7x62Uja';
+  const apiKey = process.env.SPORTMONK_API_KEY;
+  if (!apiKey) {
+    throw new Error('SPORTMONK_API_KEY is not set');
+  }
 
   try {
     console.log(`Fetching match details for match ID: ${matchId}`);
@@ -461,10 +462,7 @@ export async function fetchLiveMatchDetails(matchId: string) {
     // Use comprehensive include parameters to get all required data
     const apiUrl = `https://cricket.sportmonks.com/api/v2.0/fixtures/${matchId}?api_token=${apiKey}&include=runs,batting,bowling,scoreboards,balls,visitorteam,localteam,lineup,venue,manofmatch`;
 
-    console.log(`Making request to: ${apiUrl}`);
-
-    // Log the API endpoint we're calling
-    console.log(`Fetching live match details from SportMonks API: ${apiUrl}`);
+    console.log(`Fetching live match details for match ID: ${matchId}`);
 
     const response = await axios.get(apiUrl);
 

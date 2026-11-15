@@ -542,13 +542,7 @@ if (!process.env.CRICKET_API_TOKEN) {
     Object.keys(process.env).filter((key) => key.includes('CRICKET'))
   );
 } else {
-  console.log(
-    'API Token loaded:',
-    `${process.env.CRICKET_API_TOKEN.slice(
-      0,
-      4
-    )}...${process.env.CRICKET_API_TOKEN.slice(-4)}`
-  );
+  console.log('API Token loaded');
 }
 
 // Cache utility functions

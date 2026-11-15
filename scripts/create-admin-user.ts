@@ -11,10 +11,17 @@ async function main() {
   const prisma = new PrismaClient();
 
   try {
-    // Admin credentials - you would want to change these in production
-    const adminEmail = 'admin@play11.com';
-    const adminPassword = 'admin123'; // This should be more secure in production!
-    const adminName = 'Admin User';
+    const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+    const adminPassword = process.env.ADMIN_PASSWORD;
+    const adminName = process.env.ADMIN_NAME?.trim() || 'Admin User';
+
+    if (!adminEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adminEmail)) {
+      throw new Error('Set ADMIN_EMAIL to a valid email address');
+    }
+
+    if (!adminPassword || adminPassword.length < 12) {
+      throw new Error('Set ADMIN_PASSWORD to at least 12 characters');
+    }
 
     // Check if admin user already exists
     const existingAdmin = await prisma.user.findUnique({
@@ -63,6 +70,7 @@ async function main() {
     console.table(adminUsers);
   } catch (error) {
     console.error('Error creating/checking admin user:', error);
+    process.exitCode = 1;
   } finally {
     await prisma.$disconnect();
   }

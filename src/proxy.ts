@@ -12,6 +12,7 @@ const DANGEROUS_UNAUTH_API_PREFIXES = [
   '/api/sportmonk',
   '/api/import-squad-players',
   '/api/import-matchplayers',
+  '/api/test',
   '/migrate-db',
 ];
 
@@ -24,8 +25,7 @@ function hasValidCronSecret(request: NextRequest): boolean {
   const provided =
     request.headers.get('x-cron-secret') ||
     request.headers.get('x-api-key') ||
-    request.headers.get('authorization')?.replace(/^Bearer\s+/i, '') ||
-    request.nextUrl.searchParams.get('api_key');
+    request.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
 
   return Boolean(provided && secrets.includes(provided));
 }

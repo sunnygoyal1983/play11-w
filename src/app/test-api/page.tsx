@@ -69,7 +69,7 @@ export default function TestAPIPage() {
             <tr className="border-b">
               <td className="px-4 py-2 font-semibold border-r">Base URL</td>
               <td className="px-4 py-2">
-                {process.env.SPORTMONK_API_URL || 'Not configured'}
+                Checked on the server
               </td>
             </tr>
             <tr className="border-b">
@@ -77,11 +77,7 @@ export default function TestAPIPage() {
                 API Key Status
               </td>
               <td className="px-4 py-2">
-                {process.env.SPORTMONK_API_KEY
-                  ? '✓ Configured (Client)'
-                  : '✗ Not Configured (Client)'}
-                <br />
-                Check server logs for actual key status
+                Checked on the server. The key is not available in the browser.
               </td>
             </tr>
             <tr>

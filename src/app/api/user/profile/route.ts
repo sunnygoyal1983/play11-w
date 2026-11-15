@@ -65,7 +65,6 @@ export async function PUT(request: NextRequest) {
 
     // Get the request body
     const data = await request.json();
-    console.log('Update profile request data:', data);
 
     // Validate input data
     const {
@@ -93,7 +92,12 @@ export async function PUT(request: NextRequest) {
       accountHolderName?: string | null;
     } = {};
 
-    if (name) updateData.name = name;
+    if (name) {
+      if (typeof name !== 'string' || name.trim().length === 0 || name.trim().length > 80) {
+        return NextResponse.json({ error: 'Name must be 1-80 characters' }, { status: 400 });
+      }
+      updateData.name = name.trim();
+    }
 
     // Handle optional string fields
     updateData.phone = phone === '' ? null : phone;
@@ -109,8 +113,6 @@ export async function PUT(request: NextRequest) {
     if (dob !== undefined) {
       updateData.dob = dob ? new Date(dob) : null;
     }
-
-    console.log('Update data being sent to DB:', updateData);
 
     // Update user profile
     const updatedUser = await prisma.user.update({
@@ -135,7 +137,6 @@ export async function PUT(request: NextRequest) {
       },
     });
 
-    console.log('Updated user data:', updatedUser);
     return NextResponse.json(updatedUser);
   } catch (error) {
     console.error('Error updating user profile:', error);

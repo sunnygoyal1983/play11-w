@@ -32,7 +32,11 @@ export async function POST(request: NextRequest) {
       .update(body)
       .digest('hex');
 
-    const isAuthentic = expectedSignature === razorpay_signature;
+    const expectedBuffer = Buffer.from(expectedSignature);
+    const providedBuffer = Buffer.from(String(razorpay_signature));
+    const isAuthentic =
+      expectedBuffer.length === providedBuffer.length &&
+      crypto.timingSafeEqual(expectedBuffer, providedBuffer);
     if (!isAuthentic) {
       return NextResponse.json(
         { success: false, error: 'Invalid payment signature' },

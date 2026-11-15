@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
+import { isAdminRole } from '@/lib/auth-utils';
 import { updateLiveContestPoints } from '@/services/live-match-scheduler';
 import { prisma } from '@/lib/prisma';
 
@@ -36,11 +37,34 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
       );
     }
 
+    const isAdmin = isAdminRole(session.user.role);
+    if (!isAdmin) {
+      const ownEntry = await prisma.contestEntry.findFirst({
+        where: {
+          userId: session.user.id,
+          contest: { matchId },
+        },
+        select: { id: true },
+      });
+      if (!ownEntry) {
+        return NextResponse.json(
+          { success: false, error: 'Forbidden' },
+          { status: 403 }
+        );
+      }
+    }
+
     // Update contest points
     const success = await updateLiveContestPoints(matchId);
 
     if (success) {
-      // Get updated contest entries to confirm
+      if (!isAdmin) {
+        return NextResponse.json({
+          success: true,
+          message: 'Contest points updated successfully',
+        });
+      }
+
       const contestEntries = await prisma.contestEntry.findMany({
         where: {
           contest: {

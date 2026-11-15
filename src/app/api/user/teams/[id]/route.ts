@@ -1,11 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
+import { isAdminRole } from '@/lib/auth-utils';
 import { prisma } from '@/lib/prisma';
 
 export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { success: false, error: 'Unauthorized' },
+        { status: 401 }
+      );
+    }
+
     const teamId = params.id;
 
     // Get fantasy team
@@ -47,6 +56,23 @@ export async function GET(request: NextRequest, props: { params: Promise<{ id: s
         startTime: true,
       },
     });
+
+    const matchStarted =
+      !!matchDetails &&
+      (matchDetails.status === 'live' ||
+        matchDetails.status === 'completed' ||
+        new Date(matchDetails.startTime) <= new Date());
+
+    if (
+      team.userId !== session.user.id &&
+      !isAdminRole(session.user.role) &&
+      !matchStarted
+    ) {
+      return NextResponse.json(
+        { success: false, error: 'This team is not available yet' },
+        { status: 403 }
+      );
+    }
 
     // Get team players directly from the join table
     const teamPlayerRecords = await prisma.fantasyTeamPlayer.findMany({
